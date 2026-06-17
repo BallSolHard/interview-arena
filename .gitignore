@@ -1,0 +1,17 @@
+# Your working copies (challenge starting points you edit)
+challenges/01-terraform-security/main.tf
+challenges/03-github-actions-security/deploy.yml
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+tfplan
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/

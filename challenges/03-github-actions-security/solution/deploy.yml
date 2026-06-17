@@ -1,0 +1,42 @@
+# ✅ Reference solution. See SOLUTION.md for reasoning.
+name: deploy-prod
+
+on:
+  push:
+    branches:
+      - main          # FIX: only deploy from main, not every branch
+  workflow_dispatch:   # allow manual runs
+
+# FIX: least-privilege token permissions; id-token enables OIDC.
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production   # FIX: require environment approval/protection rules
+
+    steps:
+      - name: Checkout code
+        # FIX: pin to a release tag (ideally a full commit SHA), not @main
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC, no long-lived keys)
+        # FIX: assume a short-lived role via OIDC instead of stored access keys
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::111122223333:role/github-actions-deploy
+          aws-region: eu-west-1
+
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2   # FIX: shift-left security scan
+
+      - name: Terraform init
+        run: terraform init
+
+      - name: Terraform plan
+        run: terraform plan -out=tfplan     # FIX: plan first, review before apply
+
+      - name: Terraform apply
+        run: terraform apply tfplan          # apply the reviewed plan
